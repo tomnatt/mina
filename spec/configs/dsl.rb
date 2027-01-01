@@ -9,6 +9,7 @@ end
 task :one_run_inside_another do
   run :local do
     run :remote do
+      # never reached: nested run blocks are refused
     end
   end
 end
