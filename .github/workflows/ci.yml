@@ -23,8 +23,9 @@ jobs:
         os: [ubuntu-latest]
         ruby: ['3.3', '3.4', '4.0', '4.1']
         include:
-          # One version is enough to catch macOS differences, and GitHub often has few macOS runners free
-          - os: macos-latest
+          # One version is enough to catch macOS differences. Intel, because jobs for the
+          # arm64 runners (macos-latest) were often cancelled after waiting too long for a machine.
+          - os: macos-26-intel
             ruby: '3.4'
     runs-on: ${{ matrix.os }}
     steps:
@@ -35,5 +36,5 @@ jobs:
           bundler-cache: true
       - run: bundle exec rspec
       - name: E2E tests
-        if: ${{ success() && matrix.os != 'macos-latest' }}
+        if: ${{ success() && !startsWith(matrix.os, 'macos') }}
         run: bash spec/e2e/e2e_run.sh
