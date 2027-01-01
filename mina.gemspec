@@ -16,7 +16,7 @@ Gem::Specification.new do |spec|
   spec.authors = ['Stjepan Hadjić']
   spec.email = ['stjepan.hadjic@infinum.co']
   spec.homepage = 'https://github.com/mina-deploy/mina'
-  spec.files = `git ls-files`.strip.split("\n")
+  spec.files = `git ls-files -- bin data lib tasks CHANGELOG.md LICENSE README.md`.split("\n")
   spec.executables = Dir['bin/*'].map { |f| File.basename(f) }
   spec.licenses = ['MIT']
   spec.require_paths = ['lib', 'tasks']

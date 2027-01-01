@@ -43,8 +43,8 @@ See [Execution mode](how_mina_works.md#execution-modes-runners)
 ``` ruby
   local_environment       #=> Task to be run before all local tasks
   remote_environment      #=> Task to be run before all remote tasks
-  ssh_keyscan_domain      #=> Adds repository host to the known hosts
-  ssh_keyscan_repo        #=> Adds domain to the known hosts
+  ssh_keyscan_domain      #=> Adds domain to the known hosts
+  ssh_keyscan_repo        #=> Adds repository host to the known hosts
   run                     #=> Runs a command on the server; Example: `$ mina 'run[rake db:migrate]'`
   ssh                     #=> Open an ssh session to the server and cd to deploy_to folder
 ```
@@ -67,18 +67,18 @@ loads:
   :keep_releases          #=> 5 ## Including the one being deployed
   :version_scheme         #=> :sequence ## Can be [:sequence, :datetime]
   :shared_dirs            #=> []
-  :shared_fiels           #=> []
+  :shared_files           #=> []
 ```
 
 ### Tasks
 ``` ruby
   # deploy:* tasks are not meant to be run outside `deploy do` block
-  deploy:force_unlock      #=> Removes .force_unlock file
+  deploy:force_unlock      #=> Removes the lock file (`:lock_file`)
   deploy:link_shared_paths #=> Link paths set in `:shared_dirs` and `:shared_files`
   deploy:cleanup           #=> Cleans up old releases; inside `deploy do` it runs after the new release has launched
 
   rollback                 #=> Rollbacks the latest release; does not rollback database
-  setup                    #=> Sets up the site
+  setup                    #=> Sets up the site; stops with an error if a folder can't be created
 ```
 
 #### Version scheme
@@ -124,7 +124,7 @@ loads:
 ### Tasks
 ``` ruby
   # git:clone is not meant to be run outside `deploy do` block
-  git:clone               #=> Clones the Gir repository to the current path
+  git:clone               #=> Clones the Git repository to the current path
   git:revision            #=> Prints out current revision
   git:ensure_pushed       #=> Ensures local repository is pushed to remote
 ```
@@ -177,7 +177,7 @@ loads:
 
 ### Tasks
 ``` ruby
-  console                 #=> Starts and interactive console
+  console                 #=> Starts an interactive console
   log                     #=> Tail log from server
   rails[command]          #=> Runs rails command; example `$ mina 'rails[console]'`
   rake[command]           #=> Runs rake command; example `$ mina 'rake[db:migrate]'`

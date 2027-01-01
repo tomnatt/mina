@@ -4,11 +4,16 @@
 
 Really fast deployer and server automation tool.
 
-## Warning
+## Which version should I use?
 
-_Fork of the main Mina project, updated for usage with Ruby 3.3 and above, and Bundler 4 and above._
+**This is a fork of Mina for Ruby 3.3 and newer.** It also supports Bundler 4, which the original does not.
 
-This fork is not published on RubyGems: `gem install mina` installs the [original project](https://github.com/mina-deploy/mina).
+| You have | Use |
+|---|---|
+| Ruby 3.3 or newer, and Bundler 2.1 or newer on the server | This fork |
+| An older Ruby, or an older Bundler on the server | The [original project](https://github.com/mina-deploy/mina) |
+
+This fork is not released on RubyGems. `gem install mina`, or `gem 'mina'` on its own in a `Gemfile`, gives you the original. See [Installation](#installation) for how to use this one.
 
 Mina works really fast because it's a deploy Bash script generator. It
 generates an entire procedure as a Bash script and runs it remotely in the
@@ -16,32 +21,69 @@ server.
 
 Compare this to the likes of [Capistrano](https://github.com/capistrano/capistrano), where it opens an SSH connection and runs each command in sequence, Mina only creates a SSH session and sends *one* command.
 
-Installation
-----------------
-
-Add Mina to your application's `Gemfile`:
-
-```ruby
-gem 'mina', github: 'tomnatt/mina', require: false
-```
-
-Then install it and create a sample `config/deploy.rb`:
-
-    $ bundle install
-    $ bundle exec mina init
-
 Requirements
 ----------------
 
-- Ruby 3.3 or greater on the machine you deploy from.
-- Bundler 2.1 or greater on the server, if you use `mina/bundler` or `mina/rails`. Bundler 4 is supported.
+- Ruby 3.3 or newer on the machine you deploy from. Your server can run an older one.
+- Bundler 2.1 or newer on the server, if you use `mina/bundler` or `mina/rails`. Bundler 4 is supported.
 
-For older versions of Ruby, please use the [original project](https://github.com/mina-deploy/mina).
+Installation
+----------------
+
+### In your application's Gemfile
+
+Point Bundler at this repository:
+
+```ruby
+group :development do
+  gem 'mina', github: 'tomnatt/mina', require: false
+end
+```
+
+    $ bundle install
+
+`Gemfile.lock` records the exact commit, so everyone on your team gets the same version. To move to a newer one, run `bundle update mina`.
+
+Run Mina with `bundle exec`, so that you get this version and not another one you may have installed.
+
+### Without a Gemfile
+
+If your project doesn't use Bundler, build and install the gem yourself:
+
+    $ git clone https://github.com/tomnatt/mina.git
+    $ cd mina
+    $ gem build mina.gemspec
+    $ gem install ./mina-2.0.0.gem
+
+You can then run `mina` directly, without `bundle exec`.
+
+Usage
+----------------
+
+Create a sample `config/deploy.rb`, and edit it to match your server and repository:
+
+    $ bundle exec mina init
+
+Create the folders on your server. You only need to do this once, or when you change `shared_dirs` or `shared_files`:
+
+    $ bundle exec mina setup
+
+Then deploy:
+
+    $ bundle exec mina deploy
+
+Some other useful commands:
+
+    $ bundle exec mina deploy --simulate   # print the script without running it
+    $ bundle exec mina rollback            # go back to the previous release
+    $ bundle exec mina -T                  # list all tasks
+
+The [getting started guide](docs/getting_started.md) goes through this in more detail.
 
 Differences from the original Mina
 ----------------
 
-These are the changes since version 1.2.5 of the original. See also the [requirements](#requirements) above.
+These are the changes in 2.0.0, compared with version 1.2.5 of the original. See also the [requirements](#requirements) above and the [changelog](CHANGELOG.md).
 
 **Releases and rollback**
 

@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    mina (1.2.5)
+    mina (2.0.0)
       rake
 
 GEM

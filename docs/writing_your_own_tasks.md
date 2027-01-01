@@ -11,7 +11,7 @@ set :domain, 'your.server.com'
 
 task :restart do
   comment 'Restart application'
-  command "passenger-config restart-app --ignore-app-not-running #{deploy_to}"
+  command "passenger-config restart-app --ignore-app-not-running #{fetch(:deploy_to)}"
 end
 ```
 
@@ -84,10 +84,11 @@ end
 ### Configuration
 
 #### set
-Sets configuration variable. Can a value or a proc/lambda.
+Sets configuration variable. Can be a value or a proc/lambda.
 
 ``` ruby
-set :deploy_to -> '/path/to/deploy'
+set :deploy_to, '/path/to/deploy'
+set :logs_path, -> { "#{fetch(:deploy_to)}/logs" } # evaluated each time it is fetched
 ```
 
 #### fetch

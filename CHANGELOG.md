@@ -1,5 +1,37 @@
 # Changelog
 
+## v2.0.0 (unreleased)
+
+The first version of [this fork](https://github.com/tomnatt/mina), based on v1.2.5 of the [original project](https://github.com/mina-deploy/mina).
+
+**Breaking changes:**
+
+- Ruby 3.3 or newer is required on the machine you deploy from
+- Bundler 2.1 or newer is required on the server for `bundle:install`
+- `:bundle_options` is empty by default and only for extra flags. Use `:bundle_withouts`, `:bundle_path` and `:bundle_deployment` instead of `--without`, `--path` and `--deployment`
+- `:keep_releases` includes the release being deployed, so one fewer old release is kept
+- `deploy:cleanup` runs after the new release has launched when invoked in a `deploy` block. Custom `:deploy_script` templates need the new `:cleanup` stage
+- `setup` stops with an error if it can't create a folder
+- `rails:db_migrate` and `rails:assets_precompile` stop with an error when invoked after a `deploy` block
+- A number after the colon in `git@host:2222/app.git` is no longer read as a port. Use `ssh://git@host:2222/app.git`
+
+**Implemented enhancements:**
+
+- Support Bundler 4
+- Support Ruby 3.4, 4.0 and 4.1
+- Precompile assets when JavaScript, `package.json` or a JavaScript lockfile changes (`:javascript_paths`)
+- Add `:bundle_deployment`
+- Allow `git:revision` and `git:ensure_pushed` to be used without `mina/deploy`
+- Package only the files needed to run Mina in the gem
+
+**Fixed bugs:**
+
+- `rollback` deleted the only release when there was no previous one
+- Simultaneous deploys could both get past the lock
+- A failed first deploy left `current` pointing at a deleted release
+- A failed deploy could remove old releases, and a failed cleanup undid the deploy
+- `ssh_keyscan_repo` used the wrong port for repository owners starting with a digit, and for URLs with a numeric password
+
 ## [v1.2.5](https://github.com/mina-deploy/mina/tree/v1.2.5) (2023-10-03)
 
 [Full Changelog](https://github.com/mina-deploy/mina/compare/v1.2.4...v1.2.5)

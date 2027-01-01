@@ -20,9 +20,11 @@ $ mina deploy
 # Checks
 ...
 
+# Acquire the lock
+...
+
 # Bootstrap script (in deployer)
   echo "-----> Creating a temporary build path"
-  touch "deploy.lock" &&
   mkdir -p "$build_path" &&
   cd "$build_path" &&
   ...
@@ -39,6 +41,10 @@ $ mina deploy
 
 # ============================
 # === Start up server => (in deployer)
+  ...
+
+# ============================
+# === Clean up old releases
   ...
 
 # ============================
@@ -94,10 +100,12 @@ Beside normal rake options mina added some of its own:
 A cool feautre of rake is that you run multiple tasks from one command:
 
 ```
-  $ mina setup deploy
+  $ mina staging deploy
 ```
 
-This command will run both `setup` and `deploy` task consecutively.
+This command will run the `staging` task and then the `deploy` task. See the [cookbook](cookbook.md#multi-environment-deploy) for an example.
+
+`setup` is an exception: run `mina setup` on its own before the first `mina deploy`.
 
 ### Variables
 
@@ -167,7 +175,7 @@ Backend | Description
 `:remote` | Run on your server over SSH (Default)
 `:local` | Run on your machine
 
-Choosing on which backend a particular block is ran is defined in [`run(backend) do` block](writing_your_own_tasks.rb#run)
+Choosing on which backend a particular block is ran is defined in [`run(backend) do` block](writing_your_own_tasks.md#run)
 These `run` blocks can be used however you want, you can mixandmatch them anywhich way. Only restriction is thay you can't use a `run` block inside another `run` block.
 
 Example:
@@ -175,7 +183,7 @@ Example:
 ```
 task :example do
   run(:local) do
-    comamnd "scp config/application.yml #{fetch(:user)}@#{fetch(:domain)}:#{fetch(:shared_path)}/config/application.yml"
+    command "scp config/application.yml #{fetch(:user)}@#{fetch(:domain)}:#{fetch(:shared_path)}/config/application.yml"
   end
 
   run(:remote) do
