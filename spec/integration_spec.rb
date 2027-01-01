@@ -125,6 +125,22 @@ RSpec.describe 'generated scripts' do
     end
   end
 
+  describe 'tasks that only work inside a deploy block' do
+    ['db_migrate', 'assets_precompile'].each do |task|
+      it "stops rails:#{task} from running after the deploy block" do
+        File.write("#{server}/config/deploy.rb", <<~RUBY, mode: 'a')
+          require 'mina/rails'
+          task(:misplaced) do
+            deploy { command 'touch app' }
+            invoke :'rails:#{task}'
+          end
+        RUBY
+
+        expect(mina('misplaced')).to match([false, /Deployed version 1.*Can't be run outside deploy do block/m])
+      end
+    end
+  end
+
   describe 'mina/git without mina/deploy' do
     before do
       File.write("#{server}/config/deploy.rb", <<~RUBY)

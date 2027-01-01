@@ -51,7 +51,7 @@ module Mina
       run :remote do
         set(:deploy_block, true)
         command deploy_script(&block), quiet: true
-        set(:deploy_block, false)
+        set(:deploy_block, nil)
       end
     end
   end

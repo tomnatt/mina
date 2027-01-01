@@ -60,6 +60,7 @@ These are the changes since version 1.2.5 of the original. See also the [require
 **Rails**
 
 - `rails:assets_precompile` also runs when your JavaScript, `package.json` or JavaScript lockfile changes. The paths it checks are in the new `:javascript_paths` setting.
+- `rails:db_migrate` and `rails:assets_precompile` now stop with an error if you invoke them after a `deploy` block instead of inside it. The original only caught this if no deploy had run first.
 
 **Git and SSH**
 
