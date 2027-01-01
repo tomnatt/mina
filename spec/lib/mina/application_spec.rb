@@ -80,19 +80,19 @@ describe Mina::Application do
     let(:options) { application.standard_rake_options }
 
     it 'shows --verbose' do
-      expect(options.any? { |(switch, *)| switch == '--verbose' }).to eq(true)
+      expect(options.any? { |(switch, *)| switch == '--verbose' }).to be(true)
     end
 
     it "doesn't show --dry-run" do
-      expect(options.any? { |(switch, *)| switch == '--dry-run' }).to eq(false)
+      expect(options.any? { |(switch, *)| switch == '--dry-run' }).to be(false)
     end
 
     it "doesn't show --quiet" do
-      expect(options.any? { |(switch, *)| switch == '--quiet' }).to eq(false)
+      expect(options.any? { |(switch, *)| switch == '--quiet' }).to be(false)
     end
 
     it "doesn't show --silent" do
-      expect(options.any? { |(switch, *)| switch == '--silent' }).to eq(false)
+      expect(options.any? { |(switch, *)| switch == '--silent' }).to be(false)
     end
   end
 end

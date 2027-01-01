@@ -14,9 +14,9 @@ module Mina
     end
 
     # simplecov:disable
-    def run(*args)
+    def run(*)
       Rake.application = self
-      super(*args)
+      super
     end
     # simplecov:enable
 

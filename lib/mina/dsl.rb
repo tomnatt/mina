@@ -3,6 +3,7 @@
 module Mina
   module DSL
     extend Forwardable
+
     def_delegators :configuration, :fetch, :set, :set?, :ensure!
     def_delegators :commands, :command, :comment
 
@@ -10,8 +11,8 @@ module Mina
       Configuration.instance
     end
 
-    def invoke(task, *args)
-      Rake::Task[task].invoke(*args)
+    def invoke(task, *)
+      Rake::Task[task].invoke(*)
       Rake::Task[task].reenable
     end
 

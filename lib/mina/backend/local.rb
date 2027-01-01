@@ -4,6 +4,7 @@ module Mina
   module Backend
     class Local
       include Configuration::DSL
+
       attr_reader :commands
 
       def initialize(commands)

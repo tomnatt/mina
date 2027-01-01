@@ -9,7 +9,6 @@ end
 task :one_run_inside_another do
   run :local do
     run :remote do
-      puts "I shouldn't execute"
     end
   end
 end

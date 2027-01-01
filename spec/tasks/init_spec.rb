@@ -10,8 +10,7 @@ RSpec.describe 'init', type: :rake do
   it 'creates new deploy rb' do
     allow(File).to receive(:exist?).and_return(true)
     allow(File).to receive(:exist?).with('./config/deploy.rb').and_return(false)
-    allow(FileUtils).to receive(:mkdir_p).and_return(true)
-    allow(FileUtils).to receive(:cp).and_return(true)
+    allow(FileUtils).to receive_messages(mkdir_p: true, cp: true)
 
     expect do
       task.invoke
