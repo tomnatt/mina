@@ -81,6 +81,34 @@ RSpec.describe 'generated scripts' do
     end
   end
 
+  describe 'setup' do
+    before do
+      File.write("#{server}/config/deploy.rb", <<~RUBY, mode: 'a')
+        set :repository, '/local/app.git'
+        set :shared_dirs, ['log']
+        set :shared_files, ['config/database.yml']
+        task(:setup) { command 'echo custom step' }
+      RUBY
+    end
+
+    it 'creates the folders and can be run again' do
+      2.times { expect(mina('setup')).to match([true, /custom step/]) }
+
+      expect(Dir.glob('{releases,shared/**/*}', base: server)).to contain_exactly('releases', 'shared/config', 'shared/log')
+    end
+
+    ['shared', 'shared/log'].each do |path|
+      it "stops with an error when #{path} cannot be created" do
+        FileUtils.mkdir_p(File.dirname("#{server}/#{path}"))
+        FileUtils.touch("#{server}/#{path}")
+
+        success, output = mina('setup')
+        expect(success).to be(false)
+        expect(output).not_to include('custom step')
+      end
+    end
+  end
+
   describe 'deploy:cleanup' do
     before do
       File.write("#{server}/config/deploy.rb", <<~RUBY, mode: 'a')

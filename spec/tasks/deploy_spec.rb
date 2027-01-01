@@ -36,6 +36,10 @@ RSpec.describe 'deploy', type: :rake do
 
   describe 'setup' do
     it 'setup' do
+      Mina::Configuration.instance.set(:repository, 'git@github.com:mina-deploy/mina.git')
+      Mina::Configuration.instance.set(:shared_dirs, ['log', 'tmp/cache'])
+      Mina::Configuration.instance.set(:shared_files, ['config/database.yml'])
+
       expect { invoke_all }.to output(output_file('setup')).to_stdout
     end
   end

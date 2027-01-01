@@ -47,6 +47,7 @@ These are the changes since version 1.2.5 of the original. See also the [require
 
 - `keep_releases` now includes the release being deployed. The original kept one more than you asked for. With the default of 5, the server keeps the live release and four older ones to roll back to. The first deploy after switching to this fork removes the extra release.
 - Inside a `deploy` block, `deploy:cleanup` runs after the new release has launched, unless you invoke it inside an `on` block. A failed deploy no longer removes old releases, and a failed cleanup shows a warning instead of undoing the deploy.
+- `setup` stops with an error if it can't create a folder. The original carried on and could report success.
 - `rollback` stops with an error if there is no previous release. The original deleted the only release.
 - If the first deploy fails while launching, the `current` symlink is removed instead of being left pointing at a deleted release.
 - If several deploys start at the same moment, only one goes ahead. In the original, they could all get past the lock.

@@ -85,18 +85,13 @@ task :setup do
   ensure!(:deploy_to)
 
   comment %(Setting up #{fetch(:deploy_to)})
-  command %(mkdir -p "#{fetch(:deploy_to)}")
-  command %(mkdir -p "#{fetch(:releases_path)}")
-  command %(mkdir -p "#{fetch(:shared_path)}")
 
-  in_path fetch(:shared_path) do
-    fetch(:shared_dirs, []).each do |linked_dir|
-      command %(mkdir -p "#{linked_dir}")
-    end
-    fetch(:shared_files, []).each do |linked_path|
-      command %(mkdir -p "#{File.dirname(linked_path)}")
-    end
-  end
+  shared_dirs = fetch(:shared_dirs, []) + fetch(:shared_files, []).map { |linked_path| File.dirname(linked_path) }
+  directories = [fetch(:deploy_to), fetch(:releases_path), fetch(:shared_path)]
+  directories += shared_dirs.map { |dir| "#{fetch(:shared_path)}/#{dir}" }
+
+  # Outside a deploy block a failed command doesn't stop the script, so exit explicitly
+  directories.uniq.each { |directory| command %(mkdir -p "#{directory}" || exit 1) }
 
   command %{if [ -x "$(command -v tree)" ]; then tree -d -L 2 "#{fetch(:deploy_to)}"; else ls -al "#{fetch(:deploy_to)}"; fi}
 
