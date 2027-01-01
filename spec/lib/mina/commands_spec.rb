@@ -84,10 +84,12 @@ describe Mina::Commands do
   describe '#run' do
     it 'calls run on a backend', :suppressed_output do
       commands.command('ls -al')
-      runner = instance_double(Mina::Runner)
-      allow(Mina::Runner).to receive(:new).and_return(runner)
-      allow(runner).to receive(:run).and_return(true)
+      runner = instance_double(Mina::Runner, run: true)
+      allow(Mina::Runner).to receive(:new).with('ls -al', :local).and_return(runner)
+
       commands.run(:local)
+
+      expect(runner).to have_received(:run)
     end
   end
 end

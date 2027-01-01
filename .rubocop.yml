@@ -1,4 +1,4 @@
-require:
+plugins:
   - rubocop-rspec
 
 AllCops:
@@ -19,6 +19,12 @@ Lint/EmptyBlock:
 
 Metrics/BlockLength:
   Enabled: false
+
+# Runners return whether the command succeeded, but `run` is an action rather than a question
+Naming/PredicateMethod:
+  AllowedMethods:
+    - call
+    - run
 
 RSpec/DescribeClass:
   Enabled: false

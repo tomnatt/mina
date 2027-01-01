@@ -15,7 +15,10 @@ RSpec.describe 'deploy', type: :rake do
 
   describe 'deploy:link_shared_paths' do
     it 'deploy link_shared_paths' do
-      # expect { invoke_all }.to output(output_file('deploy_link_shared_paths')).to_stdout
+      Mina::Configuration.instance.set(:shared_dirs, ['tmp/cache'])
+      Mina::Configuration.instance.set(:shared_files, ['config/database.yml'])
+
+      expect { invoke_all }.to output(output_file('deploy_link_shared_paths')).to_stdout
     end
   end
 

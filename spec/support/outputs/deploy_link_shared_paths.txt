@@ -1,13 +1,11 @@
 echo "-----> Symlinking shared paths"
-mkdir -p ./vendor
-rm -rf "./vendor/bundle"
-ln -s ".*deploy/shared/vendor/bundle" "./vendor/bundle"
-mkdir -p .
-rm -rf "./log"
-ln -s ".*deploy/shared/log" "./log"
-mkdir -p ./tmp
-rm -rf "./tmp/cache"
-ln -s ".*deploy/shared/tmp/cache" "./tmp/cache"
-mkdir -p ./public
-rm -rf "./public/assets"
-ln -s ".*deploy/shared/public/assets" "./public/assets"
+if \[ ! -d  ".*/deploy/shared/tmp/cache" \]; then
+  echo "! ERROR: not set up\."
+  echo "The directory '.*/deploy/shared/tmp/cache' does not exist on the server"
+  echo "You may need to run 'mina setup' first"
+  exit 18
+fi
+mkdir -p \./tmp
+rm -rf "\./tmp/cache"
+ln -s ".*/deploy/shared/tmp/cache" "\./tmp/cache"
+ln -sf ".*/deploy/shared/config/database\.yml" "\./config/database\.yml"
