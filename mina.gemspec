@@ -16,15 +16,12 @@ Gem::Specification.new do |spec|
   spec.authors = ['Stjepan Hadjić']
   spec.email = ['stjepan.hadjic@infinum.co']
   spec.homepage = 'https://github.com/mina-deploy/mina'
-  spec.files = `git ls-files`.strip.split("\n")
+  spec.files = `git ls-files -- bin data lib tasks CHANGELOG.md LICENSE README.md`.split("\n")
   spec.executables = Dir['bin/*'].map { |f| File.basename(f) }
   spec.licenses = ['MIT']
   spec.require_paths = ['lib', 'tasks']
+  spec.required_ruby_version = '>= 3.3'
 
   spec.add_dependency 'rake'
-  spec.add_development_dependency 'pry'
-  spec.add_development_dependency 'rspec'
-  spec.add_development_dependency 'rubocop'
-  spec.add_development_dependency 'rubocop-rspec'
-  spec.add_development_dependency 'simplecov'
+  spec.metadata['rubygems_mfa_required'] = 'true'
 end

@@ -18,6 +18,21 @@ RSpec.describe 'default', type: :rake do
       Mina::Configuration.instance.set(:repository, 'git@github.com/exapmle')
       expect { invoke_all }.to output(output_file('ssh_keyscan_repo')).to_stdout
     end
+
+    {
+      'git@github.com:mina-deploy/mina.git' => '-p 22 -H github.com',
+      'git@github.com:37signals/app.git' => '-p 22 -H github.com',
+      'ssh://git@example.com/app.git' => '-p 22 -H example.com',
+      'ssh://git@example.com:2222/37signals/app.git' => '-p 2222 -H example.com',
+      'https://github.com/37signals/app.git' => '-p 22 -H github.com',
+      'https://user:123@example.com/app.git' => '-p 22 -H example.com'
+    }.each do |repository, arguments|
+      it "scans with #{arguments} for #{repository}" do
+        Mina::Configuration.instance.set(:repository, repository)
+
+        expect { invoke_all }.to output(/ssh-keyscan -t rsa #{Regexp.escape(arguments)} >>/).to_stdout
+      end
+    end
   end
 
   describe 'ssh_keyscan_domain' do

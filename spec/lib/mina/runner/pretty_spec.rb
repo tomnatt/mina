@@ -7,11 +7,11 @@ describe Mina::Runner::Pretty do
 
   describe '#run', :suppressed_output do
     it 'executes the script' do
-      expect { runner.run }.to output('').to_stdout
+      expect { runner.run }.not_to output.to_stdout
     end
 
     it 'returns true', :suppressed_output do
-      expect(runner.run).to eq(true)
+      expect(runner.run).to be(true)
     end
   end
 end

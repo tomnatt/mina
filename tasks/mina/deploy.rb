@@ -4,12 +4,10 @@ require 'mina/default'
 
 set :releases_path, -> { "#{fetch(:deploy_to)}/releases" }
 set :shared_path, -> { "#{fetch(:deploy_to)}/shared" }
-set :current_path, -> { "#{fetch(:deploy_to)}/current" }
 set :lock_file, 'deploy.lock'
 set :deploy_script, Mina.root_path('data/deploy.sh.erb')
 set :keep_releases, 5
 set :version_scheme, :sequence
-set :execution_mode, :pretty
 
 namespace :deploy do
   desc 'Forces a deploy unlock.'
@@ -46,21 +44,33 @@ namespace :deploy do
     ensure!(:keep_releases)
     ensure!(:deploy_to)
 
-    comment %{Cleaning up old releases (keeping #{fetch(:keep_releases)})}
-    in_path fetch(:releases_path) do
-      command %{count=$(ls -A1 | sort -rn | wc -l)}
-      command %{remove=$((count > #{fetch(:keep_releases)} ? count - #{fetch(:keep_releases)} : 0))}
-      command %(ls -A1 | sort -rn | tail -n $remove | xargs rm -rf {})
+    # During a deploy, wait until the new release is live: it has to be counted,
+    # and the release it replaces is needed if the deploy fails.
+    stage = fetch(:deploy_block) && commands.stage == :default ? :cleanup : commands.stage
+
+    on stage do
+      comment %{Cleaning up old releases (keeping #{fetch(:keep_releases)})}
+      in_path fetch(:releases_path) do
+        command %{count=$(ls -A1 | sort -rn | wc -l)}
+        command %{remove=$((count > #{fetch(:keep_releases)} ? count - #{fetch(:keep_releases)} : 0))}
+        command %(ls -A1 | sort -rn | tail -n $remove | xargs rm -rf {})
+      end
     end
   end
 end
 
 desc 'Rollbacks the latest release'
 task :rollback do
+  command %(
+    if [ $(ls -1A "#{fetch(:releases_path)}" | wc -l) -lt 2 ]; then
+      echo "! ERROR: there is no previous release to roll back to."
+      exit 1
+    fi
+  ), quiet: true
+
   comment %(Rolling back to previous release)
 
   in_path fetch(:releases_path) do
-    # TODO: add check if there are more than 1 release
     command %{rollback_release=$(ls -1A | sort -n | tail -n 2 | head -n 1)}
     comment %(Rollbacking to release: $rollback_release)
     command %(ln -nfs #{fetch(:releases_path)}/$rollback_release #{fetch(:current_path)})
@@ -75,18 +85,13 @@ task :setup do
   ensure!(:deploy_to)
 
   comment %(Setting up #{fetch(:deploy_to)})
-  command %(mkdir -p "#{fetch(:deploy_to)}")
-  command %(mkdir -p "#{fetch(:releases_path)}")
-  command %(mkdir -p "#{fetch(:shared_path)}")
 
-  in_path fetch(:shared_path) do
-    fetch(:shared_dirs, []).each do |linked_dir|
-      command %(mkdir -p "#{linked_dir}")
-    end
-    fetch(:shared_files, []).each do |linked_path|
-      command %(mkdir -p "#{File.dirname(linked_path)}")
-    end
-  end
+  shared_dirs = fetch(:shared_dirs, []) + fetch(:shared_files, []).map { |linked_path| File.dirname(linked_path) }
+  directories = [fetch(:deploy_to), fetch(:releases_path), fetch(:shared_path)]
+  directories += shared_dirs.map { |dir| "#{fetch(:shared_path)}/#{dir}" }
+
+  # Outside a deploy block a failed command doesn't stop the script, so exit explicitly
+  directories.uniq.each { |directory| command %(mkdir -p "#{directory}" || exit 1) }
 
   command %{if [ -x "$(command -v tree)" ]; then tree -d -L 2 "#{fetch(:deploy_to)}"; else ls -al "#{fetch(:deploy_to)}"; fi}
 

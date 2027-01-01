@@ -22,8 +22,8 @@ module RakeExampleGroup
     Rake.load_rakefile(Dir.pwd + "/spec/configs/#{config_name}.rb")
   end
 
-  def invoke_all(*args)
-    task.invoke(*args)
+  def invoke_all(*)
+    task.invoke(*)
     run_commands.invoke
   end
 

@@ -27,7 +27,7 @@ require 'mina/windows_patches'
 require 'mina/application'
 
 module Mina
-  def self.root_path(*args)
-    File.join File.expand_path('..', __dir__), *args
+  def self.root_path(*)
+    File.join(File.expand_path('..', __dir__), *)
   end
 end

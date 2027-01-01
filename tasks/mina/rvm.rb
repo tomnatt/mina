@@ -9,7 +9,7 @@ task :'rvm:use', :env do |_, args|
     exit 1
   end
 
-  comment %(Using RVM environment \\\"#{args[:env]}\\\")
+  comment %(Using RVM environment \\"#{args[:env]}\\")
   command %(
     if [[ ! -s "#{fetch(:rvm_use_path)}" ]]; then
       echo "! Ruby Version Manager not found"

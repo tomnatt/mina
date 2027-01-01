@@ -3,6 +3,8 @@
 require 'mina/install'
 
 set :port, 22
+set :execution_mode, :pretty
+set :current_path, -> { "#{fetch(:deploy_to)}/current" }
 
 task :environment do
   print_error ':environment is DEPRECATED! Please use local_environment and remote_environment'
@@ -47,7 +49,8 @@ desc 'Adds repo host to the known hosts'
 task :ssh_keyscan_repo do
   ensure!(:repository)
   repo_host = fetch(:repository).split(%r{@|://}).last.split(%r{:|/}).first
-  repo_port = /:([0-9]+)/.match(fetch(:repository)) && /:([0-9]+)/.match(fetch(:repository))[1] || '22'
+  # Only URLs can include a port. In the git@host:path form, whatever follows the colon is the path.
+  repo_port = fetch(:repository)[%r{\A[a-z+]+://(?:[^/@]*@)?[^/:]+:(\d+)(?:/|\z)}, 1] || '22'
 
   next if repo_host == ''
 

@@ -13,7 +13,7 @@ describe Mina::Runner::Printer do
     end
 
     it 'returns true', :suppressed_output do
-      expect(runner.run).to eq(true)
+      expect(runner.run).to be(true)
     end
   end
 end

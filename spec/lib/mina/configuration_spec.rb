@@ -30,7 +30,7 @@ describe Mina::Configuration do
     end
 
     it "returns nil if a default value isn't provided" do
-      expect(config.fetch(:key)).to eq(nil)
+      expect(config.fetch(:key)).to be_nil
     end
   end
 
@@ -41,11 +41,11 @@ describe Mina::Configuration do
       end
 
       it 'removes the key' do
-        expect(config.set?(:key)).to eq(true)
+        expect(config.set?(:key)).to be(true)
 
         config.remove(:key)
 
-        expect(config.set?(:key)).to eq(false)
+        expect(config.set?(:key)).to be(false)
       end
 
       it 'returns key value' do
@@ -55,15 +55,15 @@ describe Mina::Configuration do
 
     context "when key doesn't exist" do
       it "doesn't do anything" do
-        expect(config.set?(:key)).to eq(false)
+        expect(config.set?(:key)).to be(false)
 
         config.remove(:key)
 
-        expect(config.set?(:key)).to eq(false)
+        expect(config.set?(:key)).to be(false)
       end
 
       it 'returns nil' do
-        expect(config.remove(:key)).to eq(nil)
+        expect(config.remove(:key)).to be_nil
       end
     end
   end

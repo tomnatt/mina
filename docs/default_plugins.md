@@ -32,6 +32,7 @@ require 'mina/default'
   :domain                 #=> nil
   :port                   #=> 22
   :deploy_to              #=> nil
+  :current_path           #=> "#{fetch(:deploy_to)}/current"
   :execution_mode         #=> :pretty ## Can be [:exec, :pretty, :printer, :system]
 ```
 
@@ -42,8 +43,8 @@ See [Execution mode](how_mina_works.md#execution-modes-runners)
 ``` ruby
   local_environment       #=> Task to be run before all local tasks
   remote_environment      #=> Task to be run before all remote tasks
-  ssh_keyscan_domain      #=> Adds repository host to the known hosts
-  ssh_keyscan_repo        #=> Adds domain to the known hosts
+  ssh_keyscan_domain      #=> Adds domain to the known hosts
+  ssh_keyscan_repo        #=> Adds repository host to the known hosts
   run                     #=> Runs a command on the server; Example: `$ mina 'run[rake db:migrate]'`
   ssh                     #=> Open an ssh session to the server and cd to deploy_to folder
 ```
@@ -61,24 +62,23 @@ loads:
 ``` ruby
   :releases_path          #=> "#{fetch(:deploy_to)}/releases"
   :shared_path            #=> "#{fetch(:deploy_to)}/shared"
-  :current_path           #=> "#{fetch(:deploy_to)}/current"
   :lock_file              #=> 'deploy.lock'
   :deploy_script          #=> Mina.root_path('data/deploy.sh.erb')
-  :keep_releases          #=> 5
+  :keep_releases          #=> 5 ## Including the one being deployed
   :version_scheme         #=> :sequence ## Can be [:sequence, :datetime]
   :shared_dirs            #=> []
-  :shared_fiels           #=> []
+  :shared_files           #=> []
 ```
 
 ### Tasks
 ``` ruby
   # deploy:* tasks are not meant to be run outside `deploy do` block
-  deploy:force_unlock      #=> Removes .force_unlock file
+  deploy:force_unlock      #=> Removes the lock file (`:lock_file`)
   deploy:link_shared_paths #=> Link paths set in `:shared_dirs` and `:shared_files`
-  deploy:cleanup           #=> Cleans up old releases
+  deploy:cleanup           #=> Cleans up old releases; inside `deploy do` it runs after the new release has launched
 
   rollback                 #=> Rollbacks the latest release; does not rollback database
-  setup                    #=> Sets up the site
+  setup                    #=> Sets up the site; stops with an error if a folder can't be created
 ```
 
 #### Version scheme
@@ -124,7 +124,7 @@ loads:
 ### Tasks
 ``` ruby
   # git:clone is not meant to be run outside `deploy do` block
-  git:clone               #=> Clones the Gir repository to the current path
+  git:clone               #=> Clones the Git repository to the current path
   git:revision            #=> Prints out current revision
   git:ensure_pushed       #=> Ensures local repository is pushed to remote
 ```
@@ -141,7 +141,8 @@ loads:
   :bundle_bin             #=> 'bundle'
   :bundle_path            #=> 'vendor/bundle'
   :bundle_withouts        #=> 'development test'
-  :bundle_options         #=> "--without #{fetch(:bundle_withouts)} --path "#{fetch(:bundle_path)}" --deployment"
+  :bundle_deployment      #=> true
+  :bundle_options         #=> '' ## Extra flags for `bundle install`, e.g. '--jobs 4'
   :shared_dirs            #=> fetch(:shared_dirs, []).push(fetch(:bundle_path)) ## Add `bundle_path` to `shared_dirs`
 ```
 
@@ -168,6 +169,7 @@ loads:
   :rails                  #=> "#{fetch(:bundle_prefix)} rails"
   :compiled_asset_path    #=> 'public/assets'
   :asset_dirs             #=> ['vendor/assets/', 'app/assets/']
+  :javascript_paths       #=> ['app/javascript/', 'vendor/javascript/', 'package.json', 'yarn.lock', 'package-lock.json', 'pnpm-lock.yaml', 'bun.lock'] ## Ignored if the app doesn't have them
   :migration_dirs         #=> ['db/migrate']
   :force_migrate          #=> false
   :force_asset_precompile #=> false
@@ -175,14 +177,14 @@ loads:
 
 ### Tasks
 ``` ruby
-  console                 #=> Starts and interactive console
+  console                 #=> Starts an interactive console
   log                     #=> Tail log from server
   rails[command]          #=> Runs rails command; example `$ mina 'rails[console]'`
   rake[command]           #=> Runs rake command; example `$ mina 'rake[db:migrate]'`
 
   # rails:* tasks are not meant to be run outside of `deploy do` block. Please use the tasks above.
   rails:db_migrate        #=> Checks for changes in `:migration_dirs` and runs `db:migrate` if needed. Can be forced with `:force_migrate` variable
-  rails:assets_precompile #=> Checks for changes in `:asset_dirs` and runs `assets:precomile` if needed. Can be fored with `:force_asset_precompile` variable
+  rails:assets_precompile #=> Checks for changes in `:asset_dirs` and `:javascript_paths` and runs `assets:precompile` if needed. Can be forced with `:force_asset_precompile` variable
   rails:db_create         #=> Runs `db:create`
   rails:db_rollback       #=> Runs `db:rollback`
   rails:assets_clean      #=> Runs `assets:clean`

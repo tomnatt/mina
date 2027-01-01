@@ -1,15 +1,11 @@
-require:
+plugins:
   - rubocop-rspec
 
 AllCops:
   NewCops: enable
   Exclude:
     - vendor/bundle/**/*
-  TargetRubyVersion: 2.6
-
-# TODO: require a minimum Ruby version (breaking change)
-Gemspec/RequiredRubyVersion:
-  Enabled: false
+  TargetRubyVersion: 3.3
 
 Layout/LineLength:
   Max: 140
@@ -23,6 +19,12 @@ Lint/EmptyBlock:
 
 Metrics/BlockLength:
   Enabled: false
+
+# Runners return whether the command succeeded, but `run` is an action rather than a question
+Naming/PredicateMethod:
+  AllowedMethods:
+    - call
+    - run
 
 RSpec/DescribeClass:
   Enabled: false

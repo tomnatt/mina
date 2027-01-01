@@ -9,6 +9,10 @@ set :rake, -> { "#{fetch(:bundle_prefix)} rake" }
 set :rails, -> { "#{fetch(:bundle_prefix)} rails" }
 set :compiled_asset_path, 'public/assets'
 set :asset_dirs, ['vendor/assets/', 'app/assets/']
+# Compared like :asset_dirs, but paths the app doesn't have are ignored instead of forcing a precompile
+set :javascript_paths, [
+  'app/javascript/', 'vendor/javascript/', 'package.json', 'yarn.lock', 'package-lock.json', 'pnpm-lock.yaml', 'bun.lock'
+]
 set :migration_dirs, ['db/migrate']
 
 set :shared_dirs, fetch(:shared_dirs, []).push('log', 'tmp/cache', fetch(:compiled_asset_path))
@@ -67,6 +71,7 @@ namespace :rails do
     else
       command check_for_changes_script(
         at: fetch(:asset_dirs),
+        at_if_present: fetch(:javascript_paths),
         skip: %(echo "-----> Skipping asset precompilation"),
         changed: %(echo "-----> Precompiling asset files"
           #{echo_cmd "#{fetch(:rake)} assets:precompile"})
@@ -87,13 +92,20 @@ namespace :rails do
   end
 end
 
+# diff fails when a path is missing from both releases, which counts as a change unless ignore_missing is set
+def unchanged_condition(path, ignore_missing: false)
+  previous, current = "#{fetch(:current_path)}/#{path}", "./#{path}"
+  diff = %(diff -qrN "#{previous}" "#{current}" 2>/dev/null)
+
+  ignore_missing ? %({ { [ ! -e "#{previous}" ] && [ ! -e "#{current}" ]; } || #{diff}; }) : diff
+end
+
 def check_for_changes_script(options)
-  diffs = options[:at].map do |path|
-    %(diff -qrN "#{fetch(:current_path)}/#{path}" "./#{path}" 2>/dev/null)
-  end.join(' && ')
+  conditions = options[:at].map { |path| unchanged_condition(path) }
+  conditions += options.fetch(:at_if_present, []).map { |path| unchanged_condition(path, ignore_missing: true) }
 
   %(
-    if #{diffs}
+    if #{conditions.join(' && ')}
     then
       #{options[:skip]}
     else

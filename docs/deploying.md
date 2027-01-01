@@ -49,7 +49,10 @@ In this example, it will do `git:clone` and `bundle:install`.
            $ git clone https://github.com/flipstack/flipstack.git . -n --recursive
            Cloning... done.
     -----> Installing gem dependencies using Bundler
-           $ bundle install --without development:test
+           $ bundle config set --local deployment true
+           $ bundle config set --local path "vendor/bundle"
+           $ bundle config set --local without "development test"
+           $ bundle install
            Using i18n (0.6.0)
            Using multi_json (1.0.4)
            ...
@@ -76,7 +79,9 @@ commands to restart the webserver process. Once this in complete, you're done!
     -----> Launching
            $ cd releases/4
            $ sudo service nginx restart
-    -----> Done. Deployed v4
+    -----> Done. Deployed version 4
+
+If you invoked `deploy:cleanup`, old releases are removed at this point, once the new one is live.
 
 ### What about failure?
 
