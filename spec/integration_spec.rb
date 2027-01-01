@@ -81,6 +81,50 @@ RSpec.describe 'generated scripts' do
     end
   end
 
+  describe 'deploy:cleanup' do
+    before do
+      File.write("#{server}/config/deploy.rb", <<~RUBY, mode: 'a')
+        task(:tidy_deploy) { deploy { invoke :'deploy:cleanup' } }
+        task(:broken_tidy_deploy) do
+          deploy do
+            invoke :'deploy:cleanup'
+            on(:launch) { command 'false' }
+          end
+        end
+      RUBY
+    end
+
+    [['1', ['4']], ['2', ['3', '4']], ['5', ['1', '2', '3', '4']]].each do |keep, remaining|
+      it "keeps #{remaining.size} of 4 releases when keep_releases is #{keep}" do
+        4.times { mina('tidy_deploy', 'keep_releases' => keep) }
+
+        expect(releases).to eq(remaining)
+        expect(File.readlink(current)).to eq("#{server}/releases/4")
+      end
+    end
+
+    it 'keeps the live release when the deploy fails' do
+      mina('deploy')
+
+      expect(mina('broken_tidy_deploy', 'keep_releases' => '1')).to match([false, /Deploy failed/])
+      expect(releases).to eq(['1'])
+      expect(File.realpath(current)).to eq(File.realpath("#{server}/releases/1"))
+    end
+
+    it 'does not undo the deploy when cleaning up fails' do
+      expect(mina('tidy_deploy', 'keep_releases' => '1/0')).to match([true, /Could not clean up.*Deployed version 1/m])
+      expect(releases).to eq(['1'])
+      expect(File).not_to exist(lock)
+    end
+
+    it 'keeps the same number of releases when run on its own' do
+      3.times { mina('deploy') }
+      mina('deploy:cleanup', 'keep_releases' => '2')
+
+      expect(releases).to eq(['2', '3'])
+    end
+  end
+
   describe 'mina/git without mina/deploy' do
     before do
       File.write("#{server}/config/deploy.rb", <<~RUBY)

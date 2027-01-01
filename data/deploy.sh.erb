@@ -2,6 +2,7 @@
   default = commands.delete(:default).map { |s| indent 2, s }.join(" &&\n")
   build   = commands.delete(:build).map   { |s| indent 2, s }.join(" &&\n")
   launch  = commands.delete(:launch).map  { |s| indent 2, s }.join(" &&\n")
+  cleanup = commands.delete(:cleanup).map { |s| indent 4, s }.join(" &&\n")
   clean   = commands.delete(:clean).map   { |s| indent 2, s }.join(" &&\n")
 %>
 #!/usr/bin/env bash
@@ -89,6 +90,15 @@ release_path="<%= fetch(:releases_path) %>/$version"
 (
   <%= echo_cmd %[cd "#{fetch(:current_path)}"] %>
 <%= indent 2, (launch.empty? ? "true" : launch) %>
+) &&
+
+# ============================
+# === Clean up old releases. The new release is live, so a failure here must not undo the deploy
+(
+  (
+<%= cleanup.empty? ? "    true" : cleanup %>
+  ) ||
+  echo "! Could not clean up old releases. The new release is live."
 ) &&
 
 # ============================

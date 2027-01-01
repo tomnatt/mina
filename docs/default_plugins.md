@@ -64,7 +64,7 @@ loads:
   :shared_path            #=> "#{fetch(:deploy_to)}/shared"
   :lock_file              #=> 'deploy.lock'
   :deploy_script          #=> Mina.root_path('data/deploy.sh.erb')
-  :keep_releases          #=> 5
+  :keep_releases          #=> 5 ## Including the one being deployed
   :version_scheme         #=> :sequence ## Can be [:sequence, :datetime]
   :shared_dirs            #=> []
   :shared_fiels           #=> []
@@ -75,7 +75,7 @@ loads:
   # deploy:* tasks are not meant to be run outside `deploy do` block
   deploy:force_unlock      #=> Removes .force_unlock file
   deploy:link_shared_paths #=> Link paths set in `:shared_dirs` and `:shared_files`
-  deploy:cleanup           #=> Cleans up old releases
+  deploy:cleanup           #=> Cleans up old releases; inside `deploy do` it runs after the new release has launched
 
   rollback                 #=> Rollbacks the latest release; does not rollback database
   setup                    #=> Sets up the site

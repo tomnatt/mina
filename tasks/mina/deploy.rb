@@ -44,11 +44,17 @@ namespace :deploy do
     ensure!(:keep_releases)
     ensure!(:deploy_to)
 
-    comment %{Cleaning up old releases (keeping #{fetch(:keep_releases)})}
-    in_path fetch(:releases_path) do
-      command %{count=$(ls -A1 | sort -rn | wc -l)}
-      command %{remove=$((count > #{fetch(:keep_releases)} ? count - #{fetch(:keep_releases)} : 0))}
-      command %(ls -A1 | sort -rn | tail -n $remove | xargs rm -rf {})
+    # During a deploy, wait until the new release is live: it has to be counted,
+    # and the release it replaces is needed if the deploy fails.
+    stage = fetch(:deploy_block) && commands.stage == :default ? :cleanup : commands.stage
+
+    on stage do
+      comment %{Cleaning up old releases (keeping #{fetch(:keep_releases)})}
+      in_path fetch(:releases_path) do
+        command %{count=$(ls -A1 | sort -rn | wc -l)}
+        command %{remove=$((count > #{fetch(:keep_releases)} ? count - #{fetch(:keep_releases)} : 0))}
+        command %(ls -A1 | sort -rn | tail -n $remove | xargs rm -rf {})
+      end
     end
   end
 end
