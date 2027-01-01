@@ -32,6 +32,7 @@ require 'mina/default'
   :domain                 #=> nil
   :port                   #=> 22
   :deploy_to              #=> nil
+  :current_path           #=> "#{fetch(:deploy_to)}/current"
   :execution_mode         #=> :pretty ## Can be [:exec, :pretty, :printer, :system]
 ```
 
@@ -61,7 +62,6 @@ loads:
 ``` ruby
   :releases_path          #=> "#{fetch(:deploy_to)}/releases"
   :shared_path            #=> "#{fetch(:deploy_to)}/shared"
-  :current_path           #=> "#{fetch(:deploy_to)}/current"
   :lock_file              #=> 'deploy.lock'
   :deploy_script          #=> Mina.root_path('data/deploy.sh.erb')
   :keep_releases          #=> 5

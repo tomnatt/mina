@@ -3,6 +3,8 @@
 require 'mina/install'
 
 set :port, 22
+set :execution_mode, :pretty
+set :current_path, -> { "#{fetch(:deploy_to)}/current" }
 
 task :environment do
   print_error ':environment is DEPRECATED! Please use local_environment and remote_environment'

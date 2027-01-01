@@ -81,6 +81,23 @@ RSpec.describe 'generated scripts' do
     end
   end
 
+  describe 'mina/git without mina/deploy' do
+    before do
+      File.write("#{server}/config/deploy.rb", <<~RUBY)
+        require 'mina/git'
+        set :domain, 'stubbed'
+        set :deploy_to, '#{server}'
+      RUBY
+    end
+
+    it 'prints the deployed revision' do
+      FileUtils.mkdir_p(current)
+      File.write("#{current}/.mina_git_revision", 'abc123')
+
+      expect(mina('git:revision')).to match([true, /abc123/])
+    end
+  end
+
   describe 'rails:assets_precompile' do
     let(:app) { "#{server}/app_source" }
 
