@@ -169,6 +169,7 @@ loads:
   :rails                  #=> "#{fetch(:bundle_prefix)} rails"
   :compiled_asset_path    #=> 'public/assets'
   :asset_dirs             #=> ['vendor/assets/', 'app/assets/']
+  :javascript_paths       #=> ['app/javascript/', 'vendor/javascript/', 'package.json', 'yarn.lock', 'package-lock.json', 'pnpm-lock.yaml', 'bun.lock'] ## Ignored if the app doesn't have them
   :migration_dirs         #=> ['db/migrate']
   :force_migrate          #=> false
   :force_asset_precompile #=> false
@@ -183,7 +184,7 @@ loads:
 
   # rails:* tasks are not meant to be run outside of `deploy do` block. Please use the tasks above.
   rails:db_migrate        #=> Checks for changes in `:migration_dirs` and runs `db:migrate` if needed. Can be forced with `:force_migrate` variable
-  rails:assets_precompile #=> Checks for changes in `:asset_dirs` and runs `assets:precomile` if needed. Can be fored with `:force_asset_precompile` variable
+  rails:assets_precompile #=> Checks for changes in `:asset_dirs` and `:javascript_paths` and runs `assets:precompile` if needed. Can be forced with `:force_asset_precompile` variable
   rails:db_create         #=> Runs `db:create`
   rails:db_rollback       #=> Runs `db:rollback`
   rails:assets_clean      #=> Runs `assets:clean`

@@ -81,6 +81,54 @@ RSpec.describe 'generated scripts' do
     end
   end
 
+  describe 'rails:assets_precompile' do
+    let(:app) { "#{server}/app_source" }
+
+    before do
+      write('app/assets/logo.svg', 'logo')
+      write('vendor/assets/vendor.css', 'css')
+      File.write("#{server}/config/deploy.rb", <<~RUBY, mode: 'a')
+        require 'mina/rails'
+        set :rake, 'echo running'
+
+        task(:deploy_rails) do
+          deploy do
+            command 'cp -R #{app}/. .'
+            invoke :'rails:assets_precompile'
+          end
+        end
+      RUBY
+    end
+
+    def write(path, content)
+      FileUtils.mkdir_p(File.dirname("#{app}/#{path}"))
+      File.write("#{app}/#{path}", content)
+    end
+
+    it 'precompiles on the first deploy and skips when nothing has changed' do
+      expect(mina('deploy_rails')).to match([true, /running assets:precompile/])
+      expect(mina('deploy_rails')).to match([true, /Skipping asset precompilation/])
+    end
+
+    ['app/assets/app.css', 'app/javascript/application.js', 'yarn.lock'].each do |path|
+      it "precompiles when #{path} changes" do
+        write(path, 'old')
+        mina('deploy_rails')
+        expect(mina('deploy_rails')).to match([true, /Skipping asset precompilation/])
+
+        write(path, 'new')
+        expect(mina('deploy_rails')).to match([true, /running assets:precompile/])
+      end
+    end
+
+    it 'precompiles when the first JavaScript file is added' do
+      mina('deploy_rails')
+      write('app/javascript/application.js', 'new')
+
+      expect(mina('deploy_rails')).to match([true, /running assets:precompile/])
+    end
+  end
+
   describe 'rollback' do
     it 'goes back to the previous release' do
       2.times { mina('deploy') }
