@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.0.0 (unreleased)
+## v2.0.0 (2027-01-01)
 
 The first version of [this fork](https://github.com/tomnatt/mina), based on v1.2.5 of the [original project](https://github.com/mina-deploy/mina).
 
